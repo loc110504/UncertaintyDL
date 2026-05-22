@@ -1,0 +1,57 @@
+seed: 42
+project: sam_eu_cls
+output_dir: outputs
+dataset:
+  name: oxford_iiit_pet_binary
+  root: data
+  image_size: 224
+  download: true
+  val_ratio: 0.2
+  foreground_mode: fg_plus_border
+  num_workers: 4
+  pin_memory: true
+model:
+  backbone: mobilenet_v3_large
+  num_classes: 2
+  pretrained: true
+  output_type: edl
+sam:
+  enabled: false
+  repo_path: ../segment-anything
+  checkpoint: ../checkpoints/sam_vit_b_01ec64.pth
+  model_type: vit_b
+  cache_dir: data/sam_cache/vit_b/oxford_pet
+  max_masks_per_image: 32
+  sort_by: predicted_iou
+  mask_generator:
+    points_per_side: 32
+    pred_iou_thresh: 0.88
+    stability_score_thresh: 0.95
+    crop_n_layers: 0
+    crop_n_points_downscale_factor: 1
+    min_mask_region_area: 100
+loss:
+  name: edl
+  lambda_sam: 0.1
+  sam_warmup_epochs: 3
+  lambda_kl_max: 0.001
+  kl_anneal_epochs: 10
+  sam_selection: oracle_gt_iou
+  detach_cam_target: true
+train:
+  epochs: 30
+  batch_size: 32
+  amp: true
+  grad_clip_norm: 5.0
+  debug_max_batches: null
+optimizer:
+  name: adamw
+  lr: 0.0003
+  weight_decay: 0.0001
+scheduler:
+  name: cosine
+  warmup_epochs: 2
+  min_lr: 1.0e-06
+metrics:
+  ece_bins: 15
+run_name: mobilenetv3_edl
